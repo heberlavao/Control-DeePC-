@@ -1,9 +1,9 @@
  function [u_prbs, u_total] = generar_PRBS_para_identificacion(TTF, N, Amp, u_min, u_max)
-    % Genera seÒal PRBS optimizada para identificaciÛn de sistemas
-    % N: n˙mero de muestras
+    % Genera se√±al PRBS optimizada para identificaci√≥n de sistemas
+    % N: n√∫mero de muestras
     % Amp: amplitud de la PRBS
-    % u_min, u_max: lÌmites de la seÒal
-    % u_offset: punto de operaciÛn (offset)
+    % u_min, u_max: l√≠mites de la se√±al
+    % u_offset: punto de operaci√≥n (offset)
     
     % 1. Configurar PRBS
     % Polinomio: x^7 + x^6 + 1 (periodo 127)
@@ -14,6 +14,7 @@
     % 2. Generar PRBS
     N_ts=N;
     sec_i = 0;
+    bit_actual=seed(12);
     for k = 1:N_ts
        if mod(k, TTF) == 0  % Cambiar en k=1,4,7,10,...
         %prbs9
@@ -24,11 +25,12 @@
         bit1 = xor(seed(12), seed(11));
         bit2 = xor(seed(8), seed(6)); % bits del polinomio (taps)
         bit = xor(bit1, bit2);
-        reg(k) = seed(12); %crea el registro de secuencia de salida
+        bit_actual = seed(12); %crea el registro de secuencia de salida
         seed=[bit, seed(1:11)]; %desplazamiento del registro
        end
        
         % Mapear a [-Amp, Amp]
+        reg(k)=bit_actual;
         u_prbs(k) = 2*Amp*reg(k) - Amp;
          if mod(k,14)==0 || k==1
           sec_i = sec_i+1;
@@ -36,7 +38,7 @@
               sec_i = 1;
            end
          end
-         % 4. AÒadir offset
+         % 4. A√±adir offset
 %          c = N/2;
 %          if k>c
             offset = secuencia(sec_i);
@@ -46,7 +48,7 @@
 %          end
     end
     
-    % 3. Asegurar que la PRBS estÈ en el rango permitido
+    % 3. Asegurar que la PRBS est√© en el rango permitido
     % Si Amp es muy grande, escalar
     if max(abs(u_prbs)) > max(abs(u_min), abs(u_max))
         scale = max(abs(u_prbs)) / max(abs(u_min), abs(u_max));
@@ -61,11 +63,11 @@
     sec_o=sec_i;
     
 %     % 6. Verificar calidad
-    fprintf('=== ESTADÕSTICAS DE LA SE—AL PRBS ===\n');
+    fprintf('=== ESTAD√çSTICAS DE LA SE√ëAL PRBS ===\n');
     fprintf('Rango de u_prbs: [%.2f, %.2f]\n', min(u_prbs), max(u_prbs));
     fprintf('Rango de u_total: [%.2f, %.2f]\n', min(u_total), max(u_total));
     fprintf('Media de u_total: %.2f\n', mean(u_total));
-    fprintf('DesviaciÛn de u_total: %.2f\n', std(u_total));
+    fprintf('Desviaci√≥n de u_total: %.2f\n', std(u_total));
 % %     
 %     % 7. Graficar
 %     figure;
@@ -83,7 +85,7 @@
 %     
 %     subplot(3,1,3);
 %     histogram(u_total, 50);
-%     title('Histograma de la seÒal');
+%     title('Histograma de la se√±al');
 %     xlabel('Amplitud');
 %     ylabel('Frecuencia');
 %     grid on;

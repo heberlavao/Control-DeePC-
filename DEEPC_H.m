@@ -19,21 +19,21 @@
 % J=||Yfg-r||_Q^2+||delta_Ufg||_R^2+ lambda_g||g||^2+lambda_y||sigma_y||^2
 %
 % Funcion de costo en tiempo k
-%   J = sum_{ k=0}^{N-1} (||y_k - r_k||_Q² + ||delta_u_k||_R²)
+%   J = sum_{ k=0}^{N-1} (||y_k - r_k||_QÂ² + ||delta_u_k||_RÂ²)
 %   + lambda_g||g||^2+lambda_y||sigma_y||^2;
 %
 % Np  : cantidad de muestras en la secuencia de PRBS
 % uu  : variable delta_u
 % Q   : peso de salida (l x l)
 % R   : peso de control (nu x nu)
-% N   : horizonte de predicción
-% nu  : número de entradas (control)
-% ny  : número de salidas
+% N   : horizonte de predicciÃ³n
+% nu  : nÃºmero de entradas (control)
+% ny  : nÃºmero de salidas
 % r,rd, ref   : referencia a seguir (l*N x 1 vector)
 % m   : longitud del vector de restricciones de entrada
 % p   : longitud del vector de restricciones de salidas
 % H   : matriz Hankel 
-% h   : matriz Hessiana (simétrica)
+% h   : matriz Hessiana (simÃ©trica)
 % f   : vector lineal (para quadprog, -2*r'*Q)
 %%------------------------------------------------------------------
 function [u, y_pred, sigma_y]=DEEPC_H(u_data_i, y_data_i,u_IV, y_IV,ref,umin,umax,ymin,ymax,lambda_g, lambda_y,Qm,Rm, N, T_ini)     
@@ -78,8 +78,9 @@ function [u, y_pred, sigma_y]=DEEPC_H(u_data_i, y_data_i,u_IV, y_IV,ref,umin,uma
     % Aplicar variable instrumental no incluye Yf
     H_2yp = IV_Yp(1:T_ini, :);
     H_2 = [IV_Up; H_2yp];
-    H = SVD(H_2);%descomposicion en valores singulares (opcional)
-    Z = H; %variable instrumental
+    Z = H_2; %variable instrumental
+    %H = SVD(H_2); % descomposicion en valores singulares (opcional)
+    %Z = H; % variable instrumental con SVD aplicada (opcional)
     %proyeccion de Z
     PZ=Z'*((Z*Z')\Z);
     IV_H = (H_1*PZ); %./tama; %(/tama es opcional) pesos cambian 
@@ -97,8 +98,8 @@ function [u, y_pred, sigma_y]=DEEPC_H(u_data_i, y_data_i,u_IV, y_IV,ref,umin,uma
     min_eig1 = max(min(eig1), 0);
     min_eig2 = max(min(eig2), 0);
     min_eig = max(min_eig1, min_eig2);
-    % Regularización MUY agresiva
-    % lambda_g comparable al eigenvalor mínimo
+    % RegularizaciÃ³n MUY agresiva
+    % lambda_g comparable al eigenvalor mÃ­nimo
     lambda_gn = max(10 * min_eig, lambda_g);
     %hg mejor lambda_g
     hg = term1 + term2 + real(lambda_gn) * eye(l_g);
@@ -108,7 +109,7 @@ function [u, y_pred, sigma_y]=DEEPC_H(u_data_i, y_data_i,u_IV, y_IV,ref,umin,uma
     %hessiana completa
     h(1:l_g,1:l_g) = hg;
     h(l_g+1:end,l_g+1:end) = hsigma; 
-    %restricción sum(g) = 1
+    %restricciÃ³n sum(g) = 1
     fila_suma_g = [ones(1, l_g), zeros(1, ny * T_ini)];
     %desigualdades
     Aineq(1:N,1:cols) = Huf;
@@ -143,7 +144,7 @@ function [u, y_pred, sigma_y]=DEEPC_H(u_data_i, y_data_i,u_IV, y_IV,ref,umin,uma
     %referencia
     rd = ones(N,1).*ref; %referencia x10
     f(1:l_g,1) = -Hyf'*Q_m*rd;
-    h = (h + h') / 2; % fuerza simetrìa
+    h = (h + h') / 2; % fuerza simetrÃ¬a
     x = quadprog(h,f,Aineq,bineq,Aeq,beq,lb,ub,[]);
         g=x(1:l_g,1);
         sigma_y = x(l_g+1:end,1) .* (ymax-ymin)+ymin;

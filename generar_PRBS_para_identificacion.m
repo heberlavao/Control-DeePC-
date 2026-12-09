@@ -7,34 +7,35 @@
     
     % 1. Configurar PRBS
     % Polinomio: x^7 + x^6 + 1 (periodo 127)
-    seed = [1 0 0 0 0 0 0 1 1 0 0 1];
+    seed = [1 0 1 1 1 0 0 1 1 0 0 1];
     reg = zeros(1, N);
     u_prbs = zeros(1, N);
     secuencia = [50, 90, 70, 30, 10, 20, 40, 60, 80]; %para niveles del PRBS
     % 2. Generar PRBS
     N_ts=N;
     sec_i = 0;
-%   bit_actual=seed(9); %Para PRBS9
-    bit_actual=seed(12); %Para PRBS12
+    bit_actual=seed(9); %Para PRBS9
+%    bit_actual=seed(12); %Para PRBS12
     for k = 1:N_ts
        if mod(k, TTF) == 0  % Cambiar en k=1,4,7,10,...
         %prbs9
-%         bit = xor(seed(9), seed(5));
-%         bit_actual = seed(9);  % Guardar valor actual
-%         reg(k) = bit_actual;
-%         seed = [bit seed(1:8)];  % Desplazar registro
+         bit = xor(seed(9), seed(5));
+         bit_actual = seed(9);  % Guardar valor actual
+         reg(k) = bit_actual;
+         seed = [bit seed(1:8)];  % Desplazar registro
         %prbs12
-        bit1 = xor(seed(12), seed(11));
-        bit2 = xor(seed(8), seed(6)); % bits del polinomio (taps)
-        bit = xor(bit1, bit2);
-        bit_actual = seed(12); %crea el registro de secuencia de salida
-        reg(k) = bit_actual;
-        seed=[bit, seed(1:11)]; %desplazamiento del registro
+%        bit1 = xor(seed(12), seed(11));
+%        bit2 = xor(seed(8), seed(6)); % bits del polinomio (taps)
+%        bit = xor(bit1, bit2);
+%        bit_actual = seed(12); %crea el registro de secuencia de salida
+%        reg(k) = bit_actual;
+%        seed=[bit, seed(1:11)]; %desplazamiento del registro
        end
        
         % Mapear a [-Amp, Amp]
         reg(k)=bit_actual;
         u_prbs(k) = 2*Amp*reg(k) - Amp;
+ %     Valores para cambiar de nivel la señal PRBS, cuando se habilita 
          if mod(k,14)==0 || k==1
           sec_i = sec_i+1;
            if sec_i>length(secuencia);

@@ -14,4 +14,6 @@ enabled predictive control and its equivalence with closed-loop subspace predict
 control. Automatica, 183. https://doi.org/10.1016/j.automatica.2025.112556
 
 Me he inspirado en la estructura de simulacion de https://github.com/iamKaiZhang/DeePC
-y 
+y Sohrab Rezaei, Ali Khaki-Sedigh, Data-Enabled Predictive Control (DeePC) 
+https://github.com/Sohrab-rz/Comparative-Analysis-of-Data-Driven-Predictive-Control-Strategies
+

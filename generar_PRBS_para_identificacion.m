@@ -14,18 +14,21 @@
     % 2. Generar PRBS
     N_ts=N;
     sec_i = 0;
-    bit_actual=seed(12);
+%   bit_actual=seed(9); %Para PRBS9
+    bit_actual=seed(12); %Para PRBS12
     for k = 1:N_ts
        if mod(k, TTF) == 0  % Cambiar en k=1,4,7,10,...
         %prbs9
 %         bit = xor(seed(9), seed(5));
-%         reg(k) = seed(9);  % Guardar valor actual
+%         bit_actual = seed(9);  % Guardar valor actual
+%         reg(k) = bit_actual;
 %         seed = [bit seed(1:8)];  % Desplazar registro
         %prbs12
         bit1 = xor(seed(12), seed(11));
         bit2 = xor(seed(8), seed(6)); % bits del polinomio (taps)
         bit = xor(bit1, bit2);
         bit_actual = seed(12); %crea el registro de secuencia de salida
+        reg(k) = bit_actual;
         seed=[bit, seed(1:11)]; %desplazamiento del registro
        end
        

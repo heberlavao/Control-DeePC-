@@ -22,10 +22,10 @@ clear mex; clear all; clc; close all;
 %% Datos ingreso sistema
 %analisis de respusta transitoria
 T_s=0.3; %tiempo de muestreo de la simulacion
-sT = 15.5; %tiempo de establecimiento
-t_r = 0.771; %risetime
-nr =  12; % numero de regisros de PRBS 
-Amp = 10; % Amplitud de señal (maxima pàra u del sistema)
+sT = 14.2; %tiempo de establecimiento CL
+t_r = 0.969; %risetime
+nr =  9; % numero de regisros de PRBS 
+Amp = 10; % Amplitud de seÃ±al (maxima pÃ ra u del sistema)
 nu = 1; % entradas del sistema
 ny = 1; % salidas del sistema
 n = 7; %orden sys_ss, variables del sistema (2) + estados de retardo (5)
@@ -35,7 +35,7 @@ Q_d = 20; %Q peso de las entradas
 R_d = 0.1; %R peso de las salidas
 lambda_g = 0.001; % Peso de regularizacion
 lambda_y = 1E10;% peso del slack 
-d =5; %número de muestras de retardo del sistema
+d =5; %nÃºmero de muestras de retardo del sistema
 %% definir registros y variables
 Mpas = 1; %aplicacion de intervalo u
 Sf = 1.1;        % Factor de seguridad PRBS
@@ -44,9 +44,9 @@ Sf = 1.1;        % Factor de seguridad PRBS
 Np = 2^nr-1; % Longitud de la secuencia de PRBS
 %calculo de T_sw
 T_sw = sT/(1.1*nr);% ajuste del intervalointervalo de muestreo PRBS
-% 2. Verificación por Rise Time (Alta frecuencia)
-w_high = 4 * Sf / t_r;   % Estimación de frecuencia máxima [5]
-T_sw_max = 2.8 / w_high; % Límite superior para T_sw [7]
+% 2. VerificaciÃ³n por Rise Time (Alta frecuencia)
+w_high = 4 * Sf / t_r;   % EstimaciÃ³n de frecuencia mÃ¡xima [5]
+T_sw_max = 2.8 / w_high; % LÃ­mite superior para T_sw [7]
 % Si el T_sw de la ganancia es muy lento para el rise time, se ajusta
 if T_sw > T_sw_max
     T_sw = T_sw_max;
@@ -65,13 +65,13 @@ fprintf('la PRBS tiene f minima es %d, y la f maxima %d \n', fmin, fmax);
 %% tiempo de simulacion
 reg = zeros(1,Np); % crear el registro de longitud Np
 %% setup del sistema
-% límites con margen de seguridad
-u_max = 100; % límite de control
+% lÃ­mites con margen de seguridad
+u_max = 100; % lÃ­mite de control
 u_min = 0; 
 y_max = 200;
 y_min = 0;
 %limites de incremento u
-umax =5; % límite de control (amp PRBS)
+umax =5; % lÃ­mite de control (amp PRBS)
 umin = -5;
 L = T_ini + N;
 % buffer de simulacion retardo   
@@ -99,7 +99,7 @@ Ju=0;
 sigma_y = 0;
 % r_final = u;
 cost_temp = [];
-%% secuencia de referencia (señal deseada).
+%% secuencia de referencia (seÃ±al deseada).
 r1 = 0*2*pi/60*ones(1,5*TTF);
 r2 = 200*2*pi/60*ones(1,10*TTF);
 r3 = 400*2*pi/60*ones(1,2*TTF);
@@ -109,19 +109,19 @@ r6 = 200*2*pi/60*ones(1,10*TTF);
 r7 = 0*2*pi/60*ones(1,17*TTF);
 r8 = 300*2*pi/60*ones(1,25*TTF);
 r_sec = [r5 r5 r4 r4 r5 r5 r6 r6 r6 r8 r8 r5 r5 r2 r2];
-r_data = [r1 r_sec]; %señal prueba step
+r_data = [r1 r_sec]; %seÃ±al prueba step
 %% DeePC Controller Setup z=[g,sigma_y]
 simulax = max_samples+size(r_data,2)-N-2;
 %sistema en espacio de estados de motor DC
-J = 0.3795;      % kg·m²
-b = 0.006803; % 0.06803; % N·m·s/rad
-Km = 2.401;      % V·s
+J = 0.3795;      % kgÂ·mÂ²
+b = 0.006803; % 0.06803; % NÂ·mÂ·s/rad
+Km = 2.401;      % VÂ·s
 Ra = 38.9;       % Ohm
 La = 0.3685;     % H
 Kpwm =3.901;  % 2.931; %  %/V
 T_s = 0.3;  % Tu tiempo de muestreo
 d = 5;
-% Función de transferencia (CONTINUA)
+% FunciÃ³n de transferencia (CONTINUA)
 num = Kpwm * Km;
 den = [J*La, J*Ra + b*La, b*Ra + Km^2];
 sys_teorico_cont = tf(num, den);
@@ -150,7 +150,7 @@ E = zeros(n,1);
 E(2,1) = -1/J;
 %% Simulacion del DeePC
 for k = 1:simulax
-    %generacion de señal PRBS
+    %generacion de seÃ±al PRBS
     if k==1
          [u_prbs, u_total] = generar_PRBS_para_identificacion(TTF, larg, Amp, u_min, u_max);
     end
@@ -159,13 +159,13 @@ for k = 1:simulax
       if mod(k, larg)==0 || k==1 %reinicia bit_prbs
           bit_prbs = 1;
       end  
-      if isempty(u_n) %señal de prbs durante la prueba inicial
+      if isempty(u_n) %seÃ±al de prbs durante la prueba inicial
           uu = u_total(bit_prbs);
-      else %señal aplicada a sistema cuando se ha iniciado el control
+      else %seÃ±al aplicada a sistema cuando se ha iniciado el control
          uu = u_n(i,:)+ u_final(end);
       end
       bit_prbs = bit_prbs + 1;
-      %añadir perturbacion
+      %aÃ±adir perturbacion
       if k >= max_samples+100 
           d_k = 1;   % par de carga
       else
@@ -209,10 +209,10 @@ for k = 1:simulax
       y_data_f = [y_data, y_ini];
       rd = reshape(r_data(:,k-max_samples:k-max_samples+N-1),[],1);
       ref=rd(1);
-      ref_s=ref-sigma_y(end);
+      %ref=ref-sigma_y(end); % habilitar para usar SVD
       r_final = [r_final ref]; %actualiza vector referencia
       tic
-      [u, y_pred, sigma_y] = DEEPC_H(u_data_f, y_data_f, u_IV, y_IV, ref_s, umin,umax,y_min,y_max,lambda_g, lambda_y,Q_d,R_d, N, T_ini);
+      [u, y_pred, sigma_y] = DEEPC_H(u_data_f, y_data_f, u_IV, y_IV, ref, umin,umax,y_min,y_max,lambda_g, lambda_y,Q_d,R_d, N, T_ini);
       toc
       fprintf('\t tiempo solver= %d \n',  toc);
       y_fpred = [y_fpred, y_pred(1)]; %actualiza el vector y_pred
@@ -246,4 +246,4 @@ ylabel(ax(2),'Costo acumulado')
 xlabel('Tiempo (s)')
 grid(ax(1),'on')
 legend([h1 h2],{'Control (u)','Costo'})
-title('Esfuerzo de Control y Función de Costo')
+title('Esfuerzo de Control y FunciÃ³n de Costo')

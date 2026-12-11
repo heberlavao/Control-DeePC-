@@ -209,10 +209,10 @@ for k = 1:simulax
       y_data_f = [y_data, y_ini];
       rd = reshape(r_data(:,k-max_samples:k-max_samples+N-1),[],1);
       ref=rd(1);
-      ref=ref-sigma_y(end); % habilitar para usar SVD
+      ref_s=ref-sigma_y(end); % correccion sesgo
       r_final = [r_final ref]; %actualiza vector referencia
       tic
-      [u, y_pred, sigma_y] = DEEPC_H(u_data_f, y_data_f, u_IV, y_IV, ref, umin,umax,y_min,y_max,lambda_g, lambda_y,Q_d,R_d, N, T_ini);
+      [u, y_pred, sigma_y] = DEEPC_H(u_data_f, y_data_f, u_IV, y_IV, ref_s, umin,umax,y_min,y_max,lambda_g, lambda_y,Q_d,R_d, N, T_ini);
       toc
       fprintf('\t tiempo solver= %d \n',  toc);
       y_fpred = [y_fpred, y_pred(1)]; %actualiza el vector y_pred
